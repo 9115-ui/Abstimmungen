@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wettbewerbe &amp; Abstimmungen</title>
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#070b1a"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><title>Wettbewerbe &amp; Abstimmungen</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--p:#7c5cff;--p2:#00d4ff;--p3:#ff4fd8;--bg:#070b1a;--card:rgba(255,255,255,.06);--bd:rgba(255,255,255,.12);--t:#eef2ff;--m:#9aa6c7;--ok:#22e3a0;--no:#ff4d6d}
@@ -59,7 +59,7 @@ const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let admin=false,polls=[],votes=[],docs=[],links=[],page='home';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2500)};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',6000)};
 const closed=p=>p.locked||(p.end_at&&new Date(p.end_at)<new Date());
 const fmt=d=>new Date(d).toLocaleString('de-AT',{dateStyle:'medium',timeStyle:'short'});
 async function load(){
@@ -115,8 +115,8 @@ async function lock(id,v){await sb.from('polls').update({locked:v}).eq('id',id);
 async function delPoll(id){if(confirm('Wirklich löschen?')){await sb.from('polls').delete().eq('id',id);await load();go(page)}}
 function share(id){const l=location.href.split('#')[0]+'#polls';navigator.clipboard.writeText(l);toast('Link kopiert')}
 async function upDoc(){const f=df.files[0];if(!f||!dt.value)return toast('Titel + Datei');const path=Date.now()+'_'+f.name.replace(/[^\w.\-]/g,'_');
- const u=await sb.storage.from('pdfs').upload(path,f,{contentType:f.type||'application/octet-stream'});if(u.error)return toast(u.error.message);
- await sb.from('docs').insert({title:dt.value,path});await load();go('docs')}
+ const u=await sb.storage.from('pdfs').upload(path,f,{contentType:f.type||'application/octet-stream'});if(u.error)return toast('Upload-Fehler: '+u.error.message);
+ const r=await sb.from('docs').insert({title:dt.value,path});if(r.error)return toast('DB-Fehler: '+r.error.message);toast('Hochgeladen ✔');await load();go('docs')}
 async function delDoc(id,path){if(!confirm('Löschen?'))return;await sb.storage.from('pdfs').remove([path]);await sb.from('docs').delete().eq('id',id);await load();go('docs')}
 function readF(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#lb').value=r.result};r.readAsText(f)}
 async function impLinks(){const rows=[];for(const l of $('#lb').value.split(/\r?\n/)){const s=l.trim();if(!s)continue;
@@ -129,4 +129,5 @@ async function delLink(id){await sb.from('links').delete().eq('id',id);await loa
 function exportCsv(){let c='Abstimmung;Option;Name;Telefon;Zeitpunkt\n';votes.forEach(v=>{const p=polls.find(x=>x.id===v.poll_id);if(p)c+=`"${p.title}";"${p.options[v.option_idx]}";"${v.voter_name||''}";"${v.voter_phone||''}";${v.created_at}\n`});
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv'}));a.download='stimmen.csv';a.click()}
 init();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
