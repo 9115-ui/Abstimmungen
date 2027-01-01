@@ -1,0 +1,122 @@
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wettbewerbe &amp; Abstimmungen</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--p:#7c5cff;--p2:#00d4ff;--p3:#ff4fd8;--bg:#070b1a;--card:rgba(255,255,255,.06);--bd:rgba(255,255,255,.12);--t:#eef2ff;--m:#9aa6c7;--ok:#22e3a0;--no:#ff4d6d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:'Segoe UI',Inter,system-ui,sans-serif;color:var(--t);background:var(--bg);min-height:100vh;overflow-x:hidden}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:60vmax;height:60vmax;border-radius:50%;filter:blur(110px);opacity:.35;animation:fl 18s ease-in-out infinite alternate}
+body::before{background:var(--p);top:-20vmax;left:-15vmax}body::after{background:var(--p2);bottom:-25vmax;right:-15vmax;animation-delay:-9s}
+@keyframes fl{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:12px 28px;background:rgba(7,11,26,.7);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+nav h1{font-size:20px;margin:0 18px 0 0;font-weight:800;letter-spacing:.5px;background:linear-gradient(90deg,var(--p2),var(--p),var(--p3));-webkit-background-clip:text;color:transparent}
+nav a{padding:9px 14px;border-radius:999px;color:var(--m);text-decoration:none;cursor:pointer;font-size:14px;font-weight:600;transition:.2s}
+nav a:hover{color:#fff;background:rgba(255,255,255,.08)}nav a.on{color:#fff;background:linear-gradient(90deg,var(--p),var(--p3));box-shadow:0 0 20px rgba(124,92,255,.5)}
+nav .sp{flex:1}
+main{max-width:1150px;margin:0 auto;padding:32px 22px 80px;animation:in .4s}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+h2{font-size:28px;margin:0 0 20px;font-weight:800}
+.hero{text-align:center;padding:70px 10px 50px}
+.hero h1{font-size:clamp(36px,7vw,72px);margin:0;font-weight:900;line-height:1.05;background:linear-gradient(90deg,var(--p2),var(--p),var(--p3));-webkit-background-clip:text;color:transparent}
+.hero p{color:var(--m);font-size:19px;max-width:600px;margin:18px auto 28px}
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin:10px 0 40px}
+.tile{position:relative;overflow:hidden;cursor:pointer;border-radius:22px;padding:28px 22px;background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(10px);transition:.25s;min-height:170px}
+.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,var(--c1),var(--c2));opacity:.16;transition:.25s}
+.tile:hover{transform:translateY(-8px) scale(1.02);border-color:var(--c1);box-shadow:0 14px 40px -8px var(--c1)}.tile:hover::before{opacity:.35}
+.tile .ic{font-size:46px;position:relative;filter:drop-shadow(0 4px 10px #0008)}.tile h3{position:relative;margin:14px 0 4px;font-size:21px}.tile div.d{position:relative;color:var(--m);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:36px}
+.stat{text-align:center;padding:20px;border-radius:18px;background:var(--card);border:1px solid var(--bd)}.stat b{display:block;font-size:38px;background:linear-gradient(90deg,var(--p2),var(--p3));-webkit-background-clip:text;color:transparent}.stat span{color:var(--m);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--bd);backdrop-filter:blur(10px);border-radius:20px;padding:22px;transition:.25s;margin-bottom:6px}
+.card:hover{border-color:rgba(124,92,255,.6);box-shadow:0 10px 30px -10px rgba(124,92,255,.5)}
+.card h3{margin:0 0 8px;font-size:20px}.m{color:var(--m);font-size:13px;margin:3px 0}
+button,.btn{border:0;border-radius:12px;padding:11px 18px;background:linear-gradient(90deg,var(--p),var(--p3));color:#fff;cursor:pointer;font-size:14px;font-weight:700;text-decoration:none;display:inline-block;transition:.2s}
+button:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px -6px var(--p)}
+button.g{background:rgba(255,255,255,.1)}button.r{background:var(--no)}button.big{padding:15px 30px;font-size:16px;border-radius:999px}
+input,textarea,select{width:100%;padding:12px;margin:5px 0 14px;background:rgba(0,0,0,.35);border:1px solid var(--bd);color:var(--t);border-radius:12px;font:inherit}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--p2);box-shadow:0 0 0 3px rgba(0,212,255,.2)}
+.badge{font-size:11px;padding:4px 11px;border-radius:999px;background:rgba(34,227,160,.15);color:var(--ok);font-weight:700;vertical-align:middle}.badge.z{background:rgba(255,77,109,.15);color:var(--no)}
+.opt{margin:10px 0}.bar{height:30px;background:rgba(0,0,0,.4);border-radius:10px;overflow:hidden;position:relative;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p2),var(--p),var(--p3));transition:width .8s}.bar span{position:absolute;left:12px;top:6px;font-size:13px;font-weight:600}
+.vb{width:100%;text-align:left;margin-top:6px;background:rgba(255,255,255,.08)}.vb:hover{background:linear-gradient(90deg,var(--p),var(--p3))}
+.hide{display:none!important}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,var(--p),var(--p3));padding:12px 22px;border-radius:999px;display:none;z-index:50;font-weight:600}
+footer{text-align:center;color:var(--m);font-size:12px;padding:30px}
+@media(max-width:700px){nav{padding:10px 12px}nav h1{width:100%}nav a{padding:7px 10px;font-size:13px}}
+</style></head><body>
+<nav><h1>🏆 Wettbewerbe</h1>
+<a data-p="home">🏠 Start</a><a data-p="polls">🗳️ Abstimmungen</a><a data-p="docs">📄 Einladungen (PDF)</a><a data-p="links">🔗 Wettbewerb-Links</a><a data-p="archive">📊 Ergebnisse / Archiv</a>
+<a data-p="new" class="adm hide">➕ Neue Abstimmung</a><a data-p="export" class="adm hide">💾 Stimmen exportieren</a><div class="sp"></div><a data-p="login" id="lg">🔐 Admin-Login</a></nav>
+<main id="m"></main><div id="toast"></div>
+<script>
+/* ====== HIER EINTRAGEN (Supabase → Project Settings → API) ====== */
+const SUPABASE_URL='https://DEIN-PROJEKT.supabase.co';
+const SUPABASE_ANON_KEY='DEIN_ANON_PUBLIC_KEY';
+/* ================================================================= */
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+let admin=false,polls=[],votes=[],docs=[],links=[],page='home';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2500)};
+const closed=p=>p.locked||(p.end_at&&new Date(p.end_at)<new Date());
+const fmt=d=>new Date(d).toLocaleString('de-AT',{dateStyle:'medium',timeStyle:'short'});
+async function load(){
+ const[a,b,c,d]=await Promise.all([sb.from('polls').select('*').order('created_at',{ascending:false}),sb.from('votes').select('*'),sb.from('docs').select('*').order('created_at',{ascending:false}),sb.from('links').select('*').order('created_at',{ascending:false})]);
+ polls=a.data||[];votes=b.data||[];docs=c.data||[];links=d.data||[];
+ if(a.error)toast('Fehler: '+a.error.message);}
+async function init(){const{data}=await sb.auth.getSession();admin=!!data.session;
+ sb.auth.onAuthStateChange((_,s)=>{admin=!!s;ui();go(page)});await load();ui();go(location.hash.slice(1)||'home')}
+function ui(){document.querySelectorAll('.adm').forEach(e=>e.classList.toggle('hide',!admin));$('#lg').textContent=admin?'🚪 Abmelden':'🔐 Admin-Login'}
+document.querySelectorAll('nav a').forEach(a=>a.onclick=async()=>{const p=a.dataset.p;
+ if(p==='login'&&admin){await sb.auth.signOut();return toast('Abgemeldet')}
+ if(p==='export')return exportCsv();go(p)});
+function go(p){if(p==='export')return exportCsv();page=p;location.hash=p;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.p===p));
+ m.innerHTML=({home,polls:pollsV,docs:docsV,links:linksV,archive:archiveV,new:newV,login:loginV}[p]||home)()}
+const cnt=p=>p.options.map((_,i)=>votes.filter(v=>v.poll_id===p.id&&v.option_idx===i).length);
+function pollCard(p){const c=cnt(p),tot=c.reduce((a,b)=>a+b,0),cl=closed(p),done=localStorage['v_'+p.id];
+ const doc=docs.find(d=>d.id===p.doc_id);
+ return`<div class="card"><h3>${esc(p.title)} <span class="badge ${cl?'z':''}">${cl?'Beendet':'Offen'}</span></h3><div class="m">${esc(p.descr)}</div>
+ ${p.end_at?`<div class="m">⏰ Bis: ${fmt(p.end_at)}</div>`:''}
+ ${doc?`<div class="m">📄 <a style="color:#a5b4fc" target="_blank" href="${pub(doc.path)}">${esc(doc.title)}</a></div>`:''}
+ ${p.url?`<div class="m">🔗 <a style="color:#a5b4fc" target="_blank" href="${esc(p.url)}">Zur Veranstaltung</a></div>`:''}
+ ${p.options.map((o,i)=>{const pc=tot?Math.round(c[i]/tot*100):0;return`<div class="opt">${!cl&&!done?`<button class="vb" onclick="vote('${p.id}',${i})">${esc(o)}</button>`:`<div>${esc(o)}</div>`}<div class="bar"><i style="width:${pc}%"></i><span>${c[i]} Stimmen (${pc}%)</span></div></div>`}).join('')}
+ <div class="m">Gesamt: ${tot} Stimmen ${done&&!cl?'· ✅ Du hast abgestimmt':''}</div>
+ ${admin?`<div class="row"><button class="g" onclick="lock('${p.id}',${!p.locked})">${p.locked?'Entsperren':'Sperren'}</button><button class="g" onclick="share('${p.id}')">Link kopieren</button><button class="r" onclick="delPoll('${p.id}')">Löschen</button></div>`:''}</div>`}
+const pub=path=>sb.storage.from('pdfs').getPublicUrl(path).data.publicUrl;
+function home(){const o=polls.filter(p=>!closed(p));
+const T=(p,ic,t,d,c1,c2,cl='')=>`<div class="tile ${cl}" style="--c1:${c1};--c2:${c2}" onclick="go('${p}')"><div class="ic">${ic}</div><h3>${t}</h3><div class="d">${d}</div></div>`;
+return`<div class="hero"><h1>Wettbewerbe &amp;<br>Abstimmungen</h1><p>Stimme ab, entdecke Einladungen und verfolge die Ergebnisse live.</p><button class="big" onclick="go('polls')">🗳️ Jetzt abstimmen</button></div>
+<div class="menu">${T('polls','🗳️','Abstimmungen','Offene Wettbewerbe – gib deine Stimme ab','#7c5cff','#ff4fd8')}${T('docs','📄','Einladungen','PDF-Einladungen ansehen & laden','#00d4ff','#7c5cff')}${T('links','🔗','Links','Alle Wettbewerbs-Webseiten','#22e3a0','#00d4ff')}${T('archive','🏆','Ergebnisse','Beendete Abstimmungen & Sieger','#ffb020','#ff4fd8')}${admin?T('new','➕','Neue Abstimmung','Admin: Abstimmung erstellen','#ff4d6d','#ffb020','adm'):''}${admin?T('export','💾','Export','Admin: Stimmen als CSV','#22e3a0','#7c5cff','adm'):''}</div>
+<div class="stats"><div class="stat"><b>${o.length}</b><span>Offene Abstimmungen</span></div><div class="stat"><b>${votes.length}</b><span>Stimmen gesamt</span></div><div class="stat"><b>${docs.length}</b><span>Einladungen</span></div><div class="stat"><b>${links.length}</b><span>Links</span></div></div>
+<h2>🔥 Aktuell offen</h2><div class="grid">${o.map(pollCard).join('')||'<div class="m">Keine offenen Abstimmungen.</div>'}</div><footer>Made with ❤️ · Wettbewerbe</footer>`}
+
+function pollsV(){const o=polls.filter(p=>!closed(p));return`<h2>Abstimmungen</h2><div class="grid">${o.map(pollCard).join('')||'<div class="m">Keine offenen Abstimmungen.</div>'}</div>`}
+function archiveV(){const o=polls.filter(closed);return`<h2>Ergebnisse / Archiv</h2><div class="grid">${o.map(pollCard).join('')||'<div class="m">Noch keine beendeten Abstimmungen.</div>'}</div>`}
+function docsV(){return`<h2>Einladungen (PDF)</h2>${admin?`<div class="card"><h3>PDF hochladen</h3>Titel<input id="dt"><input id="df" type="file" accept="application/pdf"><button onclick="upDoc()">Hochladen</button></div>`:''}<div class="grid">${docs.map(d=>`<div class="card"><h3>📄 ${esc(d.title)}</h3><div class="m">${fmt(d.created_at)}</div><div class="row"><a class="btn" target="_blank" href="${pub(d.path)}">Öffnen</a>${admin?`<button class="r" onclick="delDoc('${d.id}','${esc(d.path)}')">Löschen</button>`:''}</div></div>`).join('')||'<div class="m">Keine PDFs.</div>'}</div>`}
+function linksV(){return`<h2>Wettbewerb-Links</h2>${admin?`<div class="card"><h3>Link hinzufügen</h3>Name<input id="ln">URL<input id="lu" placeholder="https://"><button onclick="addLink()">Speichern</button></div><div class="card"><h3>Links importieren</h3><div class="m">Pro Zeile: <b>Name;URL</b> oder nur <b>URL</b>. Auch CSV/TXT-Datei möglich.</div><textarea id="lb" rows="5" placeholder="Turnier A;https://example.com/a&#10;https://example.com/b"></textarea><input id="lf" type="file" accept=".csv,.txt" onchange="readF(this)"><button onclick="impLinks()">Importieren</button></div>`:''}<div class="grid">${links.map(l=>`<div class="card"><h3>🔗 ${esc(l.name)}</h3><div class="row"><a class="btn" target="_blank" href="${esc(l.url)}">Öffnen</a>${admin?`<button class="r" onclick="delLink('${l.id}')">Löschen</button>`:''}</div></div>`).join('')||'<div class="m">Keine Links.</div>'}</div>`}
+function newV(){if(!admin)return loginV();return`<h2>Neue Abstimmung</h2><div class="card">Titel<input id="t">Beschreibung<textarea id="d"></textarea>Optionen (eine pro Zeile)<textarea id="o" rows="4"></textarea>Ende (Datum/Uhrzeit)<input id="e" type="datetime-local">Link zum Wettbewerb<input id="u">Einladung (PDF)<select id="s" style="width:100%;padding:10px;margin:4px 0 12px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;border-radius:10px"><option value="">– keine –</option>${docs.map(d=>`<option value="${d.id}">${esc(d.title)}</option>`).join('')}</select><button onclick="mk()">Erstellen</button></div>`}
+function loginV(){return admin?home():`<h2>Admin-Login</h2><div class="card" style="max-width:400px">E-Mail<input id="em" type="email">Passwort<input id="pw" type="password"><button onclick="doLogin()">Anmelden</button></div>`}
+async function doLogin(){const{error}=await sb.auth.signInWithPassword({email:em.value,password:pw.value});if(error)return toast('Login fehlgeschlagen: '+error.message);toast('Angemeldet');await load();go('polls')}
+async function mk(){const o=$('#o').value.split('\n').map(s=>s.trim()).filter(Boolean);if(!t.value||o.length<2)return toast('Titel + mind. 2 Optionen');
+ const{error}=await sb.from('polls').insert({title:t.value,descr:d.value,options:o,end_at:e.value?new Date(e.value).toISOString():null,url:u.value||null,doc_id:s.value||null});
+ if(error)return toast(error.message);await load();go('polls');toast('Erstellt')}
+async function vote(id,i){const p=polls.find(x=>x.id===id);if(closed(p))return;const{error}=await sb.from('votes').insert({poll_id:id,option_idx:i});
+ if(error)return toast('Abstimmung nicht möglich');localStorage['v_'+id]=1;await load();go(page);toast('Danke für deine Stimme!')}
+async function lock(id,v){await sb.from('polls').update({locked:v}).eq('id',id);await load();go(page)}
+async function delPoll(id){if(confirm('Wirklich löschen?')){await sb.from('polls').delete().eq('id',id);await load();go(page)}}
+function share(id){const l=location.href.split('#')[0]+'#polls';navigator.clipboard.writeText(l);toast('Link kopiert')}
+async function upDoc(){const f=df.files[0];if(!f||!dt.value)return toast('Titel + Datei');const path=Date.now()+'_'+f.name.replace(/[^\w.\-]/g,'_');
+ const u=await sb.storage.from('pdfs').upload(path,f,{contentType:'application/pdf'});if(u.error)return toast(u.error.message);
+ await sb.from('docs').insert({title:dt.value,path});await load();go('docs')}
+async function delDoc(id,path){if(!confirm('Löschen?'))return;await sb.storage.from('pdfs').remove([path]);await sb.from('docs').delete().eq('id',id);await load();go('docs')}
+function readF(i){const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('#lb').value=r.result};r.readAsText(f)}
+async function impLinks(){const rows=[];for(const l of $('#lb').value.split(/\r?\n/)){const s=l.trim();if(!s)continue;
+ const mt=s.match(/https?:\/\/[^\s;,"]+/);if(!mt)continue;const url=mt[0];let name=s.replace(url,'').replace(/[;,"\t]+/g,' ').trim();
+ try{name=name||new URL(url).hostname}catch(e){}rows.push({name,url})}
+ if(!rows.length)return toast('Keine gültigen Links gefunden');
+ const{error}=await sb.from('links').insert(rows);if(error)return toast(error.message);await load();go('links');toast(rows.length+' Links importiert')}
+async function addLink(){if(!ln.value||!lu.value)return;await sb.from('links').insert({name:ln.value,url:lu.value});await load();go('links')}
+async function delLink(id){await sb.from('links').delete().eq('id',id);await load();go('links')}
+function exportCsv(){let c='Abstimmung;Option;Zeitpunkt\n';votes.forEach(v=>{const p=polls.find(x=>x.id===v.poll_id);if(p)c+=`"${p.title}";"${p.options[v.option_idx]}";${v.created_at}\n`});
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+c],{type:'text/csv'}));a.download='stimmen.csv';a.click()}
+init();
+</script></body></html>
